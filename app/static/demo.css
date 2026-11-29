@@ -1,0 +1,81 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #182a25;
+  background: #f5f5ef;
+  --muted: #546660;
+  --line: #d7dfd8;
+  --accent: #11624c;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+a { color: var(--accent); text-underline-offset: 0.22em; }
+button, select, textarea { font: inherit; }
+button, select { cursor: pointer; }
+:focus-visible { outline: 3px solid #148368; outline-offset: 4px; }
+.shell { max-width: 1090px; margin: auto; padding: 0 30px 52px; }
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: .9rem;
+}
+.project-name { font-weight: 750; }
+.topbar nav { display: flex; gap: 20px; }
+.intro { padding: 50px 0 27px; }
+h1, h2, p { margin: 0; }
+h1 { font-size: clamp(2.05rem, 6vw, 4.1rem); line-height: 1.05; letter-spacing: -.053em; }
+h1 > span[aria-hidden] { color: var(--accent); }
+.intro p { margin-top: 15px; max-width: 610px; font-size: 1.05rem; line-height: 1.6; color: var(--muted); }
+.translator { border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: #fff; }
+.editors { display: grid; grid-template-columns: 1fr 1fr; }
+.editor { min-width: 0; padding: 20px; }
+.editor:focus-within { box-shadow: inset 0 0 0 2px #148368; }
+.editor-header { min-height: 24px; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; font-weight: 700; }
+.result { border-left: 1px solid var(--line); background: #edf5ef; }
+.detail { color: var(--muted); font-size: .83rem; font-weight: 450; }
+#count, #meta, .stats dd { font-variant-numeric: tabular-nums; }
+textarea, #output { width: 100%; min-height: 122px; line-height: 1.6; margin-top: 12px; font-size: 1.11rem; }
+textarea { display: block; resize: vertical; border: 0; background: transparent; color: inherit; padding: 0; }
+textarea:focus-visible { outline: 0; }
+#output { white-space: pre-wrap; overflow-wrap: anywhere; }
+.placeholder { color: var(--muted); }
+.error { color: #952e26; }
+.toolbar, .actions, .beam, .examples { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.toolbar { justify-content: space-between; border-top: 1px solid var(--line); padding: 13px 19px; }
+.primary { border: 0; border-radius: 9px; padding: 10px 16px; background: var(--accent); color: #fff; font-weight: 700; }
+.primary:hover { background: #0c4f3c; }
+.primary:disabled { opacity: .65; cursor: wait; }
+.beam { gap: 8px; font-size: .88rem; }
+select { color: inherit; padding: 8px 6px; border: 1px solid var(--line); border-radius: 7px; background: #fff; }
+.examples { gap: 8px; margin-top: 16px; }
+.examples .detail { margin-right: 4px; }
+.example { border: 1px solid #cbd9d0; border-radius: 7px; background: transparent; color: var(--accent); padding: 5px 10px; font-size: .85rem; }
+.example:hover { background: #e5f0e8; }
+#input-help { margin-top: 10px; }
+.model { display: grid; grid-template-columns: 1fr 1.1fr; gap: 28px; margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--line); }
+h2 { font-size: 1.12rem; }
+.model p { margin-top: 7px; line-height: 1.55; color: var(--muted); }
+.stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 13px; margin: 0; }
+.stats div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 3px; padding-left: 12px; border-left: 2px solid #c7dacf; }
+.stats dt { font-size: .78rem; color: var(--muted); }
+.stats dd { margin: 0; font-size: 1.25rem; font-weight: 750; }
+body[data-mode="server"] .browser-note, body[data-mode="browser"] .server-link { display: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
+
+@media (max-width: 640px) {
+  .shell { padding: 0 16px 38px; }
+  .topbar { padding: 17px 0; }
+  .topbar nav { gap: 10px; }
+  .intro { padding-top: 34px; }
+  .editors, .model { grid-template-columns: 1fr; }
+  .result { border-left: 0; border-top: 1px solid var(--line); }
+  .editor { padding: 15px; }
+  textarea, #output { min-height: 92px; }
+  .toolbar { padding: 12px 15px; }
+}

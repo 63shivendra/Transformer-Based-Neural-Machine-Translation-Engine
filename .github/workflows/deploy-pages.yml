@@ -1,0 +1,70 @@
+name: Deploy translation demo
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/deploy-pages.yml
+      - app/static/**
+      - nmt/**
+      - web/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Download the trained model and benchmark
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download multi30k-demo-v1 --pattern multi30k-demo.zip
+          python -m zipfile -e multi30k-demo.zip .
+      - name: Export and compare ONNX against PyTorch
+        run: |
+          python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install tokenizers==0.22.2 onnx==1.19.1 onnxruntime==1.23.2
+          python -m nmt.export_web
+      - name: Build and verify translations in Chromium
+        run: |
+          npm --prefix web ci --ignore-scripts
+          npm --prefix web run build
+          npm --prefix web exec -- playwright install chromium --only-shell
+          python -m http.server --bind 127.0.0.1 8000 &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          curl --silent --fail --retry 3 --retry-connrefused --output /dev/null http://127.0.0.1:8000/dist/
+          npm --prefix web run verify -- http://127.0.0.1:8000/dist/
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@v4

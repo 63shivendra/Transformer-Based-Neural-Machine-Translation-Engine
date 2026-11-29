@@ -1,155 +1,82 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Transformer NMT Engine · English → German</title>
-<style>
-  :root {
-    --bg: #f7f7f5; --panel: #ffffff; --ink: #1c1c1a; --muted: #6b6b66; --line: #e3e2dd;
-    --accent: #2f5bd3; --accent-ink: #ffffff; --soft: #eef1fb;
-    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg: #151514; --panel: #1e1e1c; --ink: #ecebe6; --muted: #9a9993; --line: #33332f;
-            --accent: #7c9bff; --accent-ink: #10131c; --soft: #232838; }
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.5; }
-  main { max-width: 960px; margin: 0 auto; padding: 40px 20px 64px; }
-  header h1 { font-size: 1.6rem; margin: 0 0 4px; letter-spacing: -0.01em; }
-  header p { margin: 0; color: var(--muted); }
-  header nav { margin-top: 10px; display: flex; gap: 16px; font-size: .9rem; }
-  a { color: var(--accent); text-decoration: none; }
-  a:hover { text-decoration: underline; }
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 28px; }
-  @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
-  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
-  .label { font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 8px; display: flex; justify-content: space-between; }
-  textarea { width: 100%; min-height: 180px; resize: vertical; border: 0; outline: none; background: transparent;
-             color: var(--ink); font: inherit; font-size: 1.05rem; }
-  #output { min-height: 180px; font-size: 1.05rem; white-space: pre-wrap; }
-  #output.placeholder { color: var(--muted); }
-  .controls { display: flex; align-items: center; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
-  button { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 8px; padding: 10px 18px;
-           font: inherit; font-weight: 600; cursor: pointer; }
-  button:disabled { opacity: .6; cursor: progress; }
-  select { font: inherit; padding: 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
-  .hint { color: var(--muted); font-size: .85rem; }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-  .chip { background: var(--soft); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px;
-          font-size: .85rem; cursor: pointer; font-weight: 400; }
-  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 28px; }
-  @media (max-width: 720px) { .stats { grid-template-columns: repeat(2, 1fr); } }
-  .stat .v { font-size: 1.5rem; font-weight: 650; font-variant-numeric: tabular-nums; }
-  .stat .k { font-size: .8rem; color: var(--muted); }
-  .note { margin-top: 20px; font-size: .85rem; color: var(--muted); }
-  #meta { font-variant-numeric: tabular-nums; }
-  .err { color: #c0392b; }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Try an English to German translator built from scratch in PyTorch and trained on Multi30k.">
+  <meta name="theme-color" content="#f5f5ef">
+  <title>Transformer NMT Engine | English to German</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./static/demo.css">
+  <script type="module" src="./static/demo.js"></script>
 </head>
-<body>
-<main>
-  <header>
-    <h1>Transformer NMT Engine</h1>
-    <p>English → German translation using an encoder-decoder Transformer written from scratch in PyTorch.</p>
-    <nav>
-      <a href="https://github.com/63shivendra/Transformer-Based-Neural-Machine-Translation-Engine" target="_blank" rel="noopener">GitHub</a>
-      <a href="/docs" target="_blank">REST API docs</a>
-      <a href="/api/info" target="_blank">Model info (JSON)</a>
-    </nav>
-  </header>
+<body data-mode="server">
+  <main class="shell">
+    <header class="topbar">
+      <span class="project-name">Transformer NMT Engine</span>
+      <nav aria-label="Project links">
+        <a class="server-link" href="./docs">API docs</a>
+        <a href="https://github.com/63shivendra/Transformer-Based-Neural-Machine-Translation-Engine">Source code <span aria-hidden="true">↗</span></a>
+      </nav>
+    </header>
 
-  <div class="grid">
-    <section class="panel">
-      <div class="label"><span>English</span><span id="count">0 / 1000</span></div>
-      <textarea id="input" maxlength="1000" placeholder="Type an English sentence. Put each sentence on its own line."></textarea>
+    <section class="intro" aria-labelledby="title">
+      <h1 id="title">English <span aria-hidden="true">→</span><span class="sr-only">to </span> German</h1>
+      <p>Translate a sentence with an encoder–decoder Transformer built from scratch in PyTorch and trained on Multi30k image captions.</p>
     </section>
-    <section class="panel">
-      <div class="label"><span>German</span><span id="meta"></span></div>
-      <div id="output" class="placeholder">The translation will appear here.</div>
+
+    <form id="translate-form" class="translator">
+      <div class="editors">
+        <div class="editor">
+          <div class="editor-header">
+            <label for="input">English</label>
+            <span class="detail" id="count"></span>
+          </div>
+          <textarea id="input" lang="en" maxlength="1000" required aria-describedby="input-help" placeholder="Enter a short English sentence.">A man is riding a bicycle down the street.</textarea>
+        </div>
+        <div class="editor result">
+          <div class="editor-header">
+            <span id="output-label">German</span>
+            <span id="meta" class="detail"></span>
+          </div>
+          <div id="output" class="placeholder" role="region" aria-labelledby="output-label" aria-live="polite">Your translation will appear here.</div>
+        </div>
+      </div>
+      <div class="toolbar">
+        <div class="actions">
+          <button id="go" class="primary" type="submit">Translate <span aria-hidden="true">→</span></button>
+          <label class="beam">Beam size
+            <select id="beam">
+              <option value="1">1 (greedy)</option>
+              <option value="2">2</option>
+              <option value="4" selected>4</option>
+              <option value="6">6</option>
+            </select>
+          </label>
+        </div>
+        <span id="status" class="detail" role="status"></span>
+      </div>
+    </form>
+
+    <div class="examples" id="examples" aria-label="Example sentences">
+      <span class="detail">Try an example</span>
+    </div>
+    <p class="detail" id="input-help">Put each sentence on its own line. Press Ctrl or ⌘ + Enter to translate.</p>
+
+    <section class="model" aria-labelledby="model-title">
+      <div>
+        <h2 id="model-title">How it works</h2>
+        <p>The model uses a shared subword vocabulary, multi-head attention and cached decoding. It works best on short descriptions like the captions it was trained on.</p>
+        <p class="browser-note detail">Translation runs in your browser. The first request downloads the model.</p>
+      </div>
+      <dl id="stats" class="stats" hidden>
+        <div><dt>Parameters</dt><dd id="parameters"></dd></div>
+        <div><dt>Multi30k test2016 BLEU</dt><dd id="bleu"></dd></div>
+        <div><dt>P95 latency on runner CPU</dt><dd id="p95"></dd></div>
+        <div><dt>Decoding throughput on runner CPU</dt><dd id="throughput"></dd></div>
+      </dl>
     </section>
-  </div>
-
-  <div class="controls">
-    <button id="go">Translate</button>
-    <label class="hint">Beam size
-      <select id="beam">
-        <option value="1">1 (greedy)</option><option value="2">2</option>
-        <option value="4" selected>4</option><option value="6">6</option>
-      </select>
-    </label>
-    <span class="hint">Ctrl + Enter to translate</span>
-  </div>
-
-  <div class="chips" id="examples"></div>
-
-  <section class="stats" id="stats" hidden>
-    <div class="panel stat"><div class="v" id="s-bleu">–</div><div class="k">Test BLEU (Multi30k test2016)</div></div>
-    <div class="panel stat"><div class="v" id="s-tps">–</div><div class="k">Tokens/sec, batched decoding (GPU)</div></div>
-    <div class="panel stat"><div class="v" id="s-p95">–</div><div class="k">P95 latency per sentence</div></div>
-    <div class="panel stat"><div class="v" id="s-params">–</div><div class="k">Parameters</div></div>
-  </section>
-
-  <p class="note">
-    The model was trained only on Multi30k, a set of about 29,000 image captions, so it works best on short
-    descriptive sentences about people, places and everyday scenes.
-    For longer or out-of-domain text, expect lower quality.
-  </p>
-</main>
-
-<script>
-const $ = (id) => document.getElementById(id);
-const examples = [
-  "A man is riding a bicycle down the street.",
-  "Two young children are playing in the snow.",
-  "A woman in a red dress is walking her dog in the park.",
-  "A group of people are sitting at a table in a restaurant.",
-  "A little girl is climbing a tree.",
-];
-for (const e of examples) {
-  const b = document.createElement("button");
-  b.className = "chip"; b.textContent = e;
-  b.onclick = () => { $("input").value = e; updateCount(); translate(); };
-  $("examples").appendChild(b);
-}
-function updateCount() { $("count").textContent = `${$("input").value.length} / 1000`; }
-$("input").addEventListener("input", updateCount);
-$("input").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) translate(); });
-$("go").onclick = translate;
-
-async function translate() {
-  const text = $("input").value.trim();
-  if (!text) return;
-  $("go").disabled = true; $("go").textContent = "Translating…";
-  try {
-    const r = await fetch("/api/translate", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text, beam_size: Number($("beam").value) }),
-    });
-    const data = await r.json();
-    if (!r.ok) throw new Error(data.detail || r.statusText);
-    $("output").textContent = data.translation;
-    $("output").className = "";
-    $("meta").textContent = `${data.latency_ms} ms · ${data.output_tokens} tokens`;
-  } catch (err) {
-    $("output").innerHTML = `<span class="err">Error: ${String(err.message).replace(/</g, "&lt;")}</span>`;
-  } finally {
-    $("go").disabled = false; $("go").textContent = "Translate";
-  }
-}
-
-fetch("/api/info").then(r => r.json()).then(info => {
-  $("s-params").textContent = `${info.parameters_m}M`;
-  const b = info.benchmark;
-  if (!b) return;
-  const beam = b.beam_size;
-  $("s-bleu").textContent = b.quality[`bleu_beam${beam}`] ?? "–";
-  if (b.throughput.gpu) $("s-tps").textContent = Math.round(b.throughput.gpu.tokens_per_sec).toLocaleString();
-  const cpu = Object.keys(b.latency_single_sentence).find(k => k.startsWith("cpu"));
-  if (cpu) $("s-p95").textContent = `${Math.round(b.latency_single_sentence[cpu].p95_ms)} ms`;
-  $("stats").hidden = false;
-}).catch(() => {});
-</script>
+    <noscript>Enable JavaScript to use the translation demo.</noscript>
+  </main>
 </body>
 </html>

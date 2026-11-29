@@ -1,4 +1,4 @@
-# Training + evaluation (install PyTorch with CUDA from https://pytorch.org first)
+# Training and evaluation. For GPU training, install the matching CUDA build of PyTorch first.
 torch>=2.3
 tokenizers>=0.19
 sacrebleu>=2.4
